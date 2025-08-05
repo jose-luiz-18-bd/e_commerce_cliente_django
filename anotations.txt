@@ -1,0 +1,76 @@
+py -m venv venv => cria ambiente virtual
+.\venv\Scripts\activate => ativa ambiente virtual
+ctrl^ P => seleciona interpretador Python
+pip install django djangorestframework django-cors-headers => instalar
+pip freeze => confere se está tudo instalado
+pip freeze > requirements.txt => guarda as bibliotecas necessárias em um arquivo.txt
+django-admin startproject e_cliente . => criar projeto
+
+CONFIGURAR SETTINGS NA API_ROOT
+
+INSTALLED_APPS = [
+    ...
+    'rest_framework',
+    'corsheaders',
+    'cliente',
+]
+
+MIDDLEWARE = [
+    ...
+    *'corsheaders.middleware.CorsMiddleware',
+]
+...
+
+CORS_ALLOW_ALL_ORIGINS = True  => permite todos os locais
+
+CORS_ALLOW_ORIGINS = [
+    "http://localhost:8080" => permite apenas deste local
+]
+
+CRIAR OS MODELS NO APP
+
+class Cliente(models.Model):
+    id = models.AutoField(primary_key=True)
+    nome = models.CharField(max_length=100)
+    cpf = models.CharField(max_length=11)
+    email = models.EmailField(default='')
+    telefone = models.CharField(max_length=11)
+    endereco = models.CharField(max_length=256)
+    data_nascimento= models.DateField()
+    ativo = models.BooleanField(default=True)
+
+
+    def __str__(self):
+        return f'ID: {self.id}, NOME: {self.nome} TEL: {self.telefone}'
+
+py manage.py makemigrations => criar bonco de dados
+py manage.py migrate => envia as tabelas para o banco de dados
+
+REGISTAR AS MODELS NO ARQUIVO admin.py DO APP
+
+from .models import Cliente
+
+admin.site.register(Cliente)
+
+
+REGISTRAR SUPER USER
+
+py manage.py createsuperuser
+
+RODAR APPLICAÇÃO
+
+py manage.py runserver
+
+CRIAR SERIALIZERS PARA ENVIAR OS DADOS PARA O FRONT-END
+
+from rest_framework import serializers
+from .models import Cliente
+
+class ClienteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Cliente
+        fields = '__all__'
+
+VIEWS /APP
+
+CONFIGURAR URLS /APP
